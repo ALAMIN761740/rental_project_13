@@ -20,6 +20,20 @@ export const registerUser = async (data) => {
 }
 
 
+export const loginUser = async ({email, password}) => {
+    const user = await User.findOne({ email }).select("+password")
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+    throw Object.assign(new Error("Invalid email or password"), {
+        statusCode: 401
+    });
+}
+
+    user.password = undefined
+    return{user, token: signToken(user._id)};
+
+}
+
+
 export const signToken = id  =>{
     return jwt.sign(
         {id}, 
